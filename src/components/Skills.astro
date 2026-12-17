@@ -1,27 +1,27 @@
 ---
 const skillGroups = [
   {
-    title: 'Languages & Scripting',
-    items: ['Python', 'SQL (Advanced)', 'PostgreSQL', 'Oracle SQL', 'JavaScript', 'Java', 'C++', 'HTML/CSS', 'Bash'],
+    title: 'Languages',
+    items: ['Python', 'SQL (advanced)', 'PostgreSQL', 'Oracle SQL', 'JavaScript', 'Java', 'C++', 'HTML/CSS', 'Bash'],
   },
   {
-    title: 'Data Engineering',
+    title: 'Data engineering',
     items: [
-      'ETL & Data Pipelines',
-      'Data Extraction & Normalization',
-      'Data Quality & Validation',
-      'Stored Procedures',
-      'KPI Reporting',
-      'Dashboard Design',
+      'ETL and data pipelines',
+      'data extraction and normalization',
+      'data quality and validation',
+      'stored procedures',
+      'KPI reporting',
+      'dashboard design',
     ],
   },
   {
-    title: 'Integration & Infrastructure',
+    title: 'Integration and infrastructure',
     items: [
       'REST APIs',
       'API-based syncs',
       'SQL Server',
-      'Linux (CLI)',
+      'Linux (command line)',
       'Git',
       'Azure DevOps',
       'CI/CD',
@@ -29,76 +29,23 @@ const skillGroups = [
   },
   {
     title: 'Visualization',
-    items: ['Power BI', 'SSRS', 'Tableau', 'Dynatrace', 'VMware Aria', 'Excel (Pivot Tables)'],
+    items: ['Power BI', 'SSRS', 'Tableau', 'Dynatrace', 'VMware Aria', 'Excel (pivot tables)'],
   },
   {
-    title: 'AI & ML Tools',
+    title: 'AI tools',
     items: ['Claude (Anthropic)', 'ChatGPT (OpenAI)'],
   },
 ];
 ---
 
-<section id="skills">
-  <div class="container">
-    <span class="section-label" data-reveal>Skills</span>
-    <h2 data-reveal style="--reveal-delay:0.05s">The <span class="italic shine">toolbox</span>.</h2>
-    <p class="section-subtitle" data-reveal style="--reveal-delay:0.1s">
-      The daily drivers like Python, SQL, and Power BI, plus the things I reach for
-      when a project needs the full stack.
-    </p>
-
-    <div class="skill-groups">
-      {skillGroups.map((group, i) => (
-        <div class="skill-group" data-reveal style={`--reveal-delay:${0.08 * i}s`}>
-          <h3>{group.title}</h3>
-          <ul class="chip-list">
-            {group.items.map((item) => (
-              <li class="chip">{item}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
+<section id="skills" class="container section">
+  <h2>Skills</h2>
+  <div>
+    {skillGroups.map((group) => (
+      <div class="row">
+        <h3>{group.title}</h3>
+        <p>{group.items.join(', ')}</p>
+      </div>
+    ))}
   </div>
 </section>
-
-<style>
-  .skill-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2.5rem;
-  }
-
-  .skill-group {
-    padding: 1.75rem;
-    border-radius: var(--radius);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease),
-      border-color 0.4s var(--ease);
-  }
-
-  .skill-group:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--rose-soft);
-  }
-
-  .skill-group h3 {
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-soft);
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-</style>

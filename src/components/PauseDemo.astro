@@ -1,0 +1,236 @@
+---
+// A small working version of what Pause does: comments appear once the episode
+// reaches the second they were written. Sample comments from justhitpause.app.
+const comments = [
+  { name: 'maya', at: 28 * 60 + 53, text: 'this is exactly where I screamed', color: '#c98b8b' },
+  { name: 'jordan', at: 28 * 60 + 55, text: 'okay but did everyone catch that?', color: '#9aa894' },
+  { name: 'sofi', at: 29 * 60 + 2, text: 'finally, comments for THIS part', color: '#9db4cc' },
+];
+
+const min = 28 * 60 + 45;
+const max = 29 * 60 + 10;
+const start = 28 * 60 + 57;
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const aheadText = (n: number) =>
+  n === 0 ? 'You are caught up' : `${n} ${n === 1 ? 'comment' : 'comments'} ahead, hidden until you get there`;
+---
+
+<div>
+<div class="demo" data-pause-demo>
+  <div class="time-row">
+    <label for="pause-time">Paused at</label>
+    <output for="pause-time" data-clock>{clock(start)}</output>
+  </div>
+  <input
+    id="pause-time"
+    type="range"
+    min={min}
+    max={max}
+    value={start}
+    aria-valuetext={clock(start)}
+    autocomplete="off"
+  />
+
+  <ul>
+    {comments.map((c) => (
+      <li data-at={c.at} class:list={{ ahead: c.at > start }}>
+        <span class="avatar" style={`background:${c.color}`} aria-hidden="true">{c.name[0].toUpperCase()}</span>
+        <div>
+          <p class="who">{c.name} <span>{clock(c.at)}</span></p>
+          <p class="text">{c.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <p class="status" data-status aria-live="polite">{aheadText(comments.filter((c) => c.at > start).length)}</p>
+</div>
+
+<p class="note">Sample comments, drag the slider to move through the episode</p>
+</div>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-pause-demo]');
+  const slider = demo?.querySelector<HTMLInputElement>('input');
+  const clockEl = demo?.querySelector<HTMLElement>('[data-clock]');
+  const status = demo?.querySelector<HTMLElement>('[data-status]');
+
+  if (demo && slider && clockEl && status) {
+    const items = Array.from(demo.querySelectorAll<HTMLElement>('[data-at]'));
+
+    const render = () => {
+      const now = Math.floor(Number(slider.value));
+      const time = `${Math.floor(now / 60)}:${String(now % 60).padStart(2, '0')}`;
+      let ahead = 0;
+
+      items.forEach((item) => {
+        const hidden = Number(item.dataset.at) > now;
+        item.classList.toggle('ahead', hidden);
+        if (hidden) ahead += 1;
+      });
+
+      clockEl.textContent = time;
+      slider.setAttribute('aria-valuetext', time);
+
+      const message =
+        ahead === 0
+          ? 'You are caught up'
+          : `${ahead} ${ahead === 1 ? 'comment' : 'comments'} ahead, hidden until you get there`;
+      if (status.textContent !== message) status.textContent = message;
+    };
+
+    slider.addEventListener('input', render);
+
+    // Play a few seconds of the episode once, the first time the demo is seen.
+    // Any interaction hands control straight to the visitor.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && 'IntersectionObserver' in window) {
+      const end = Number(slider.value);
+      const from = end - 7;
+      const duration = 3500;
+      let frame = 0;
+
+      const setTime = (seconds: number) => {
+        slider.value = String(seconds);
+        render();
+      };
+
+      slider.step = 'any';
+      setTime(from);
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          let began: number | null = null;
+          const tick = (ts: number) => {
+            began ??= ts;
+            const progress = Math.min((ts - began) / duration, 1);
+            setTime(from + (end - from) * progress);
+            if (progress < 1) frame = requestAnimationFrame(tick);
+            else slider.step = '1';
+          };
+          frame = requestAnimationFrame(tick);
+        },
+        { threshold: 0.6 }
+      );
+      observer.observe(demo);
+
+      const stop = () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        slider.step = '1';
+      };
+      slider.addEventListener('pointerdown', stop, { once: true });
+      slider.addEventListener('keydown', stop, { once: true });
+    }
+  }
+</script>
+
+<style>
+  .demo {
+    padding: 24px;
+    border-radius: 12px;
+    background: #fbf8f3;
+    color: #2d3a2c;
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 15px;
+    line-height: 24px;
+    color: #566255;
+  }
+
+  output {
+    font-family: inherit;
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: #2d3a2c;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin: 8px 0 20px;
+    accent-color: #85543f;
+    cursor: pointer;
+  }
+
+  input:focus-visible { outline-color: #85543f; }
+
+  ul { list-style: none; }
+
+  li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(45, 58, 44, 0.1);
+    transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+  }
+
+  /* Keep the space so the card does not jump while dragging */
+  li.ahead {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+  }
+
+  .avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-top: 4px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1d261c;
+  }
+
+  .who {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #2d3a2c;
+  }
+
+  .who span {
+    margin-left: 4px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: #566255;
+  }
+
+  .text {
+    font-size: 16px;
+    line-height: 24px;
+    color: #2d3a2c;
+  }
+
+  .status {
+    padding-top: 12px;
+    border-top: 1px solid rgba(45, 58, 44, 0.1);
+    font-size: 14px;
+    line-height: 20px;
+    color: #85543f;
+  }
+
+  .note {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #d5dbd0;
+  }
+
+  @media (max-width: 860px) {
+    .demo { padding: 20px; }
+  }
+</style>

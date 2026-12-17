@@ -1,194 +1,120 @@
 ---
-const projects = [
+import PauseDemo from './PauseDemo.astro';
+
+const pauseLinks = [
+  { label: 'Website', href: 'https://justhitpause.app' },
+  { label: 'App Store', href: 'https://apps.apple.com/us/app/pause/id6761884873' },
+  { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.nmedina99.pause' },
+];
+
+const workProjects = [
   {
-    name: 'Pause',
-    tagline: 'Spoiler-free, timestamp-synced comments for TV shows and movies.',
+    name: 'Internal reporting web app',
     description:
-      'A mobile app that lets viewers pause a show and read what other people had to say at that exact moment, with no spoilers from later in the episode. Designed, built, and shipped end-to-end: UI, API, and database. Published on both the App Store and Google Play.',
-    highlights: ['Front end', 'Back end', 'Database', 'iOS + Android'],
-    links: [
-      { label: 'Website', href: 'https://justhitpause.app' },
-    ],
-    featured: true,
+      'Automated reporting for ops teams at Amentum. A full-stack internal app that pulls from REST APIs and SQL Server, and cut manual reporting work by more than 40%.',
+    tools: ['Python', 'HTML/CSS', 'SQL Server', 'REST APIs', 'Azure DevOps'],
   },
   {
-    name: 'Internal Reporting Web App',
-    tagline: 'Automated reporting platform for ops teams at Amentum.',
+    name: 'Server performance dashboards',
     description:
-      'Full-stack internal web app (HTML/CSS front end, Python back end) integrating REST APIs and SQL Server. Reduced manual reporting workflows by 40%+. CI/CD through Azure DevOps.',
-    highlights: ['Python', 'SQL Server', 'REST APIs', 'Azure DevOps'],
-    links: [],
-    featured: false,
-  },
-  {
-    name: 'Server Performance Dashboards',
-    tagline: 'KPI dashboards monitoring 50+ servers in real time.',
-    description:
-      'Designed dashboards in Power BI, Dynatrace, VMware Aria, and OEM. Combined SQL analysis with visualization to pinpoint root causes, resolving the top 3 sources of application crashes.',
-    highlights: ['Power BI', 'Dynatrace', 'SQL', 'KPI reporting'],
-    links: [],
-    featured: false,
+      'KPI dashboards that monitor 50+ servers in real time. I used SQL analysis alongside them to track down and resolve the top three sources of application crashes.',
+    tools: ['Power BI', 'Dynatrace', 'VMware Aria', 'OEM', 'SQL'],
   },
 ];
 ---
 
-<section id="projects">
-  <div class="container">
-    <span class="section-label" data-reveal>Projects</span>
-    <h2 data-reveal style="--reveal-delay:0.05s">Selected <span class="italic shine">work</span>.</h2>
-    <p class="section-subtitle" data-reveal style="--reveal-delay:0.1s">
-      Professional builds alongside personal ones, including a mobile app I shipped
-      from first sketch to the app stores.
-    </p>
+<section id="projects" class="container projects">
+  <h2>Projects</h2>
 
-    <div class="projects-grid">
-      {projects.map((p, i) => (
-        <article class={`project ${p.featured ? 'project-featured' : ''}`} data-reveal style={`--reveal-delay:${0.08 * i}s`}>
-          {p.featured && (
-            <span class="featured-badge"><span class="featured-dot" aria-hidden="true"></span>Featured</span>
-          )}
-          <h3 class="project-name">{p.name}</h3>
-          <p class="project-tagline">{p.tagline}</p>
-          <p class="project-desc">{p.description}</p>
-          <ul class="chip-list">
-            {p.highlights.map((h) => (
-              <li class={`chip ${p.featured ? 'chip-pink' : ''}`}>{h}</li>
-            ))}
-          </ul>
-          {p.links.length > 0 && (
-            <div class="project-links">
-              {p.links.map((l) => (
-                <a class="project-link" href={l.href} target="_blank" rel="noopener noreferrer">
-                  {l.label} <span aria-hidden="true">→</span>
-                </a>
-              ))}
-            </div>
-          )}
-        </article>
-      ))}
+  <article class="pause">
+    <div class="pause-text">
+      <h3>Pause</h3>
+      <p>
+        Pause a show and read what other people had to say at that exact moment,
+        with no spoilers from later in the episode. I designed it, built the app,
+        API, and database, and published it for iOS and Android.
+      </p>
+      <div class="links">
+        {pauseLinks.map((l) => (
+          <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
+        ))}
+      </div>
     </div>
+    <PauseDemo />
+  </article>
+
+  <div class="work">
+    {workProjects.map((p) => (
+      <article class="row">
+        <h3>{p.name}</h3>
+        <div>
+          <p>{p.description}</p>
+          <p class="meta tools">{p.tools.join(', ')}</p>
+        </div>
+      </article>
+    ))}
   </div>
 </section>
 
 <style>
-  .projects-grid {
+  .projects {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  /* Colors in this block are Pause's own, from justhitpause.app */
+  .pause {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-
-  @media (min-width: 800px) {
-    .projects-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .project-featured {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .project {
-    position: relative;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    overflow: hidden;
-    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease),
-      border-color 0.45s var(--ease);
-  }
-
-  .project::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(120% 80% at 100% 0%, rgba(201, 162, 106, 0.14), transparent 55%);
-    opacity: 0;
-    transition: opacity 0.45s var(--ease);
-    pointer-events: none;
-  }
-
-  .project:hover {
-    transform: translateY(-7px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--rose-soft);
-  }
-
-  .project:hover::before { opacity: 1; }
-
-  .project > * { position: relative; z-index: 1; }
-
-  .project-featured {
-    background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--rose-tint) 100%);
-    border-color: var(--rose-soft);
-  }
-
-  .featured-badge {
-    align-self: flex-start;
-    display: inline-flex;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: 64px;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.85rem;
-    margin-bottom: 0.25rem;
-    border-radius: 100px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--rose-soft);
-    color: var(--rose-strong);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    margin-top: 24px;
+    padding: 56px;
+    border-radius: 12px;
+    background: #384c37;
   }
 
-  .featured-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-gradient);
-    box-shadow: 0 0 0 3px var(--rose-tint);
+  .pause h3 {
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.02em;
+    color: #f4f0eb;
   }
 
-  .project-name {
-    font-family: var(--font-serif);
-    font-size: 1.5rem;
+  .pause-text p {
+    margin: 16px 0 24px;
+    color: #d5dbd0;
   }
 
-  .project-tagline {
-    color: var(--text);
-    font-weight: 500;
-    margin-top: -0.25rem;
+  .pause-text a {
+    color: #f4f0eb;
+    text-decoration-color: rgba(244, 240, 235, 0.4);
   }
 
-  .project-desc {
-    color: var(--text-muted);
-    font-size: 0.95rem;
+  .pause-text a:hover { text-decoration-color: currentColor; }
+  .pause-text a:focus-visible { outline-color: #f4f0eb; }
+
+  .work {
+    margin-top: 48px;
+    margin-left: calc(var(--label-col) + var(--col-gap));
   }
 
-  .chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.25rem;
+  .tools { margin-top: 8px; }
+
+  @media (max-width: 860px) {
+    .projects { padding-top: 40px; padding-bottom: 40px; }
+
+    .pause {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+      padding: 32px;
+    }
+
+    .work { margin-left: 0; }
   }
 
-  .project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-    margin-top: 0.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .project-link {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--pink-strong);
-  }
-
-  .project-link:hover {
-    color: var(--text);
+  @media (max-width: 640px) {
+    .pause { padding: 24px 20px 20px; }
+    .pause h3 { font-size: 32px; line-height: 36px; }
   }
 </style>
